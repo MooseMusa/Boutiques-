@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Store</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:'Poppins',sans-serif;margin:0;background:#fafafa;}
+header{background:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.logo{font-weight:600;font-size:20px;}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:#fff;
+border-radius:10px;
+overflow:hidden;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+.card:hover{transform:scale(1.03);}
+
+.card img{width:100%;height:220px;object-fit:cover;}
+
+.card-content{padding:10px;}
+
+.price{color:#e91e63;font-weight:bold;}
+
+.badge{
+position:absolute;
+background:red;
+color:#fff;
+padding:5px;
+font-size:12px;
+border-radius:5px;
+}
+
+.btn{
+background:#25D366;
+color:#fff;
+padding:8px;
+border:none;
+width:100%;
+cursor:pointer;
+margin-top:5px;
+}
+
+.admin{
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#fff;
+padding:20px;
+box-shadow:0 2px 10px rgba(0,0,0,0.2);
+width:300px;
+}
+
+input,select{
+width:100%;
+padding:8px;
+margin:5px 0;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:#fff;
+padding:15px;
+border-radius:50%;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Fashion Hub</div>
+<button onclick="toggleAdmin()">Add Item</button>
+</header>
+
+<div class="grid" id="products"></div>
+
+<!-- ADMIN -->
+<div class="admin" id="admin">
+<h3>Add Product</h3>
+<input id="name" placeholder="Name">
+<input id="price" placeholder="Price">
+<input id="image" placeholder="Image URL">
+<select id="tag">
+<option value="">None</option>
+<option>New</option>
+<option>Hot</option>
+<option>Sale</option>
+</select>
+<button onclick="addProduct()">Save</button>
+</div>
+
+<a class="whatsapp" href="https://wa.me/254707692982">💬</a>
+
+<script>
+
+let products = JSON.parse(localStorage.getItem("boutique")) || [];
+
+function save(){
+localStorage.setItem("boutique", JSON.stringify(products));
+}
+
+function render(){
+let container=document.getElementById("products");
+container.innerHTML="";
+
+products.forEach((p,i)=>{
+container.innerHTML+=`
+<div class="card">
+<div style="position:relative;">
+${p.tag ? `<div class="badge">${p.tag}</div>` : ""}
+<img src="${p.image}">
+</div>
+
+<div class="card-content">
+<h4>${p.name}</h4>
+<p class="price">KSh ${p.price}</p>
+<button class="btn" onclick="order(${i})">Order via WhatsApp</button>
+</div>
+</div>
+`;
+});
+}
+
+function addProduct(){
+let name=document.getElementById("name").value;
+let price=document.getElementById("price").value;
+let image=document.getElementById("image").value;
+let tag=document.getElementById("tag").value;
+
+products.push({name,price,image,tag});
+save();
+render();
+alert("Added!");
+}
+
+function toggleAdmin(){
+let admin=document.getElementById("admin");
+admin.style.display=admin.style.display==="none"?"block":"none";
+}
+
+function order(i){
+let p = products[i];
+let msg = `Hello, I want to order:%0A${p.name}%0APrice: KSh ${p.price}`;
+window.open(`https://wa.me/254707692982?text=${msg}`);
+}
+
+render();
+
+</script>
+
+</body>
+  </html>
